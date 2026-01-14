@@ -38,9 +38,23 @@ export class SessionStore {
     });
 
     // Efeito: escutar mudanças de auth
-    const sub = this.authService.onAuthStateChange((event, session) => {
-      this.user$.set(session?.user || null);
+    const sub = this.authService.onAuthStateChange((_event, session) => {
+      const prevUserId = this.user$()?.id ?? null;
+      const nextUser = session?.user || null;
+      const nextUserId = nextUser?.id ?? null;
+
+      this.user$.set(nextUser);
       this.accessToken$.set(session?.access_token || null);
+
+      // When user changes (sign-in/out or switching accounts), clear context and reload it.
+      if (prevUserId !== nextUserId) {
+        this.contexto$.set({});
+        this.contextoLoaded$.set(false);
+
+        if (nextUserId) {
+          void this.loadContexto();
+        }
+      }
     });
 
     // Cleanup: unsubscribe no destroy (será feito manualmente se necessário)
@@ -97,6 +111,7 @@ export class SessionStore {
       this.user$.set(null);
       this.accessToken$.set(null);
       this.contexto$.set({});
+      this.contextoLoaded$.set(false);
     } catch (error) {
       console.error('Erro ao deslogar:', error);
       throw error;

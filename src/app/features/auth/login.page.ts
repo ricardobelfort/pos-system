@@ -1,36 +1,59 @@
 import { Component, ChangeDetectionStrategy, signal, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/supabase/auth.service';
 import { GlobalUiStore } from '../../core/ui/global-ui.store';
 import { mapErrorToAppError, ERROR_MESSAGES } from '../../core/http/error-mapper';
+import { LucideAngularModule, Mail, Lock, LogIn, KeyRound } from 'lucide-angular';
+import { ZardButtonComponent } from '@/shared/components/button/button.component';
+import { ZardInputDirective } from '@/shared/components/input/input.directive';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    RouterLink,
+    LucideAngularModule,
+    ZardButtonComponent,
+    ZardInputDirective,
+  ],
   template: `
     <div
-      class="min-h-screen bg-linear-to-br from-blue-50 to-blue-100 dark:from-gray-900 dark:to-gray-800 flex items-center justify-center p-4"
+      class="min-h-screen bg-linear-to-br from-slate-900 to-slate-800 flex items-center justify-center p-4"
     >
-      <div class="w-full max-w-sm bg-white dark:bg-gray-800 rounded-lg shadow-xl p-8">
+      <div
+        class="w-full max-w-sm bg-white dark:bg-slate-800 rounded-xl shadow-2xl p-8 border border-slate-200 dark:border-slate-700"
+      >
+        <!-- Logo -->
         <div class="text-center mb-8">
-          <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">POS System</h1>
-          <p class="text-gray-600 dark:text-gray-400">Gerenciamento de Bar e Lavajato</p>
+          <div
+            class="inline-flex items-center justify-center w-16 h-16 bg-linear-to-br from-blue-500 to-cyan-500 rounded-lg mb-4"
+          >
+            <span class="text-2xl font-bold text-white">POS</span>
+          </div>
+          <h1 class="text-3xl font-bold text-slate-900 dark:text-white mb-2">POS System</h1>
+          <p class="text-slate-600 dark:text-slate-400 text-sm">Gerenciamento de Bar e Lavajato</p>
         </div>
 
         <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="space-y-4">
           <!-- Email -->
           <div class="space-y-2">
-            <label for="email" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+            <label
+              for="email"
+              class="text-sm font-medium text-slate-700 dark:text-slate-300 flex items-center gap-2"
+            >
+              <i-lucide [img]="Mail" class="w-4 h-4"></i-lucide>
               Email
             </label>
             <input
               id="email"
               type="email"
               formControlName="email"
-              class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:text-white transition"
+              z-input
+              class="w-full"
               placeholder="seu@email.com"
               required
             />
@@ -43,15 +66,17 @@ import { mapErrorToAppError, ERROR_MESSAGES } from '../../core/http/error-mapper
           <div class="space-y-2">
             <label
               for="password"
-              class="block text-sm font-medium text-gray-700 dark:text-gray-300"
+              class="text-sm font-medium text-slate-700 dark:text-slate-300 flex items-center gap-2"
             >
+              <i-lucide [img]="Lock" class="w-4 h-4"></i-lucide>
               Senha
             </label>
             <input
               id="password"
               type="password"
               formControlName="password"
-              class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:text-white transition"
+              z-input
+              class="w-full"
               placeholder="••••••••"
               required
             />
@@ -63,16 +88,36 @@ import { mapErrorToAppError, ERROR_MESSAGES } from '../../core/http/error-mapper
           <!-- Submit button -->
           <button
             type="submit"
-            [disabled]="loginForm.invalid || isSubmitting()"
-            class="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white font-semibold py-2 px-4 rounded-lg transition"
+            z-button
+            [zFull]="true"
+            [zLoading]="isSubmitting()"
+            [zDisabled]="loginForm.invalid || isSubmitting()"
+            class="justify-center gap-2"
           >
-            @if (isSubmitting()) { Entrando... } @else { Entrar }
+            <i-lucide [img]="LogIn" class="w-4 h-4"></i-lucide>
+            Entrar
           </button>
         </form>
 
-        <p class="text-center text-sm text-gray-600 dark:text-gray-400 mt-4">
-          Demo: use dados de teste do Supabase
-        </p>
+        <!-- Forgot Password Link -->
+        <div class="mt-6 text-center">
+          <a
+            routerLink="/forgot-password"
+            class="text-sm text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition font-medium flex items-center justify-center gap-2"
+          >
+            <i-lucide [img]="KeyRound" class="w-4 h-4"></i-lucide>
+            Esqueceu a senha?
+          </a>
+        </div>
+
+        <!-- Demo info -->
+        <div
+          class="mt-6 p-4 bg-slate-100 dark:bg-slate-700 rounded-lg border border-slate-200 dark:border-slate-600"
+        >
+          <p class="text-xs text-slate-600 dark:text-slate-400 text-center font-mono">
+            Demo: rbelfort2004@gmail.com / 123456
+          </p>
+        </div>
       </div>
     </div>
   `,
@@ -119,4 +164,9 @@ export class LoginPage {
       this.uiStore.stopLoading();
     }
   }
+
+  protected readonly Mail = Mail;
+  protected readonly Lock = Lock;
+  protected readonly LogIn = LogIn;
+  protected readonly KeyRound = KeyRound;
 }

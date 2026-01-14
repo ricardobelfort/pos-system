@@ -1,23 +1,35 @@
 import { Component, ChangeDetectionStrategy, signal, inject, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { LucideAngularModule, Plus, Check } from 'lucide-angular';
 import { ProdutoApi } from '../data-access/produto.api';
 import { ComandaApi } from '../data-access/comanda.api';
 import { GlobalUiStore } from '../../core/ui/global-ui.store';
 import { mapErrorToAppError } from '../../core/http/error-mapper';
 import { Produto } from '../data-access/models';
+import { ZardButtonComponent } from '@/shared/components/button/button.component';
+import { ZardInputDirective } from '@/shared/components/input/input.directive';
 
 @Component({
   selector: 'app-add-item',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    LucideAngularModule,
+    ZardButtonComponent,
+    ZardInputDirective,
+  ],
   template: `
     <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4 mb-4">
-      <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-4">+ Adicionar Item</h3>
+      <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+        <i-lucide [img]="Plus" class="w-5 h-5"></i-lucide>
+        Adicionar Item
+      </h3>
 
       <form [formGroup]="itemForm" (ngSubmit)="onSubmit()" class="space-y-4">
         <!-- Busca de Produto (Typeahead) -->
-        <div class="space-y-2">
+        <div class="space-y-2 relative">
           <label for="produto" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
             Produto
           </label>
@@ -26,7 +38,8 @@ import { Produto } from '../data-access/models';
             type="text"
             formControlName="produtoSearch"
             (input)="onProdutoSearch($event)"
-            class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white transition"
+            z-input
+            class="w-full"
             placeholder="Digite pelo menos 3 letras..."
             autocomplete="off"
           />
@@ -97,7 +110,8 @@ import { Produto } from '../data-access/models';
             id="quantidade"
             type="number"
             formControlName="quantidade"
-            class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white transition"
+            z-input
+            class="w-full"
             placeholder="1"
             min="1"
             step="1"
@@ -117,7 +131,8 @@ import { Produto } from '../data-access/models';
             id="preco"
             type="number"
             formControlName="preco_unitario"
-            class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white transition"
+            z-input
+            class="w-full"
             placeholder="0.00"
             min="0"
             step="0.01"
@@ -139,10 +154,15 @@ import { Produto } from '../data-access/models';
         <!-- Botão submit -->
         <button
           type="submit"
-          [disabled]="itemForm.invalid || isSubmitting()"
-          class="w-full px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white font-bold rounded-lg transition"
+          z-button
+          [zFull]="true"
+          [zLoading]="isSubmitting()"
+          [zDisabled]="itemForm.invalid || isSubmitting()"
+          class="justify-center gap-2"
         >
-          @if (isSubmitting()) { Adicionando... } @else { ✓ Adicionar Item }
+          @if (isSubmitting()) { Adicionando... } @else {
+          <i-lucide [img]="Check" class="w-4 h-4"></i-lucide>
+          Adicionar Item }
         </button>
         }
       </form>
@@ -244,4 +264,7 @@ export class AddItemComponent {
       this.uiStore.stopLoading();
     }
   }
+
+  protected readonly Plus = Plus;
+  protected readonly Check = Check;
 }

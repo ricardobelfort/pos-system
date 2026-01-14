@@ -3,6 +3,7 @@ import { authGuard } from './core/guards/auth.guard';
 import { contextGuard } from './core/guards/context.guard';
 import { AppShellComponent } from './core/ui/app-shell.component';
 import { LoginPage } from './features/auth/login.page';
+import { ForgotPasswordPage } from './features/auth/forgot-password.page';
 import { SelectUnitPage } from './features/unit/select-unit.page';
 import { ComandaListPage } from './features/comandas/comanda-list.page';
 import { ComandaDetailPage } from './features/comandas/comanda-detail.page';
@@ -17,6 +18,7 @@ import { LogoutPage } from './features/settings/logout.page';
 export const routes: Routes = [
   // Auth pages (sem app-shell)
   { path: 'login', component: LoginPage },
+  { path: 'forgot-password', component: ForgotPasswordPage },
 
   // App pages (com app-shell)
   {

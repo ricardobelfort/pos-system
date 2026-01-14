@@ -1,5 +1,6 @@
 import { Component, ChangeDetectionStrategy, signal, inject, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { LucideAngularModule, DollarSign, CreditCard, Zap, FileText, Wallet } from 'lucide-angular';
 import { GlobalUiStore } from '../../core/ui/global-ui.store';
 import { mapErrorToAppError } from '../../core/http/error-mapper';
 import { PagamentoApi } from '../data-access/pagamento.api';
@@ -8,7 +9,7 @@ import { Pagamento } from '../data-access/models';
 @Component({
   selector: 'app-caixa',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, LucideAngularModule],
   template: `
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900 p-4">
       <div class="max-w-4xl mx-auto">
@@ -33,10 +34,11 @@ import { Pagamento } from '../data-access/models';
             [class.bg-gray-300]="filterMetodo() !== 'dinheiro'"
             [class.text-white]="filterMetodo() === 'dinheiro'"
             [class.text-gray-900]="filterMetodo() !== 'dinheiro'"
-            class="px-4 py-2 rounded-lg whitespace-nowrap font-medium transition"
+            class="px-4 py-2 rounded-lg whitespace-nowrap font-medium transition flex items-center gap-2"
             type="button"
           >
-            💵 Dinheiro
+            <i-lucide [img]="DollarSign" class="w-4 h-4"></i-lucide>
+            Dinheiro
           </button>
           <button
             (click)="filterByMetodo('cartao')"
@@ -44,10 +46,11 @@ import { Pagamento } from '../data-access/models';
             [class.bg-gray-300]="filterMetodo() !== 'cartao'"
             [class.text-white]="filterMetodo() === 'cartao'"
             [class.text-gray-900]="filterMetodo() !== 'cartao'"
-            class="px-4 py-2 rounded-lg whitespace-nowrap font-medium transition"
+            class="px-4 py-2 rounded-lg whitespace-nowrap font-medium transition flex items-center gap-2"
             type="button"
           >
-            💳 Cartão
+            <i-lucide [img]="CreditCard" class="w-4 h-4"></i-lucide>
+            Cartão
           </button>
           <button
             (click)="filterByMetodo('pix')"
@@ -55,10 +58,11 @@ import { Pagamento } from '../data-access/models';
             [class.bg-gray-300]="filterMetodo() !== 'pix'"
             [class.text-white]="filterMetodo() === 'pix'"
             [class.text-gray-900]="filterMetodo() !== 'pix'"
-            class="px-4 py-2 rounded-lg whitespace-nowrap font-medium transition"
+            class="px-4 py-2 rounded-lg whitespace-nowrap font-medium transition flex items-center gap-2"
             type="button"
           >
-            🔷 PIX
+            <i-lucide [img]="Zap" class="w-4 h-4"></i-lucide>
+            PIX
           </button>
         </div>
 
@@ -112,8 +116,8 @@ import { Pagamento } from '../data-access/models';
           >
             <div class="flex items-center justify-between mb-2">
               <div>
-                <p class="font-semibold text-gray-900 dark:text-white">
-                  {{ getMetodoEmoji(pag.metodo) }}
+                <p class="font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+                  <i-lucide [img]="getMetodoIcon(pag.metodo)" class="w-4 h-4"></i-lucide>
                   {{ pag.metodo | titlecase }}
                 </p>
                 <p class="text-sm text-gray-600 dark:text-gray-400">
@@ -133,7 +137,10 @@ import { Pagamento } from '../data-access/models';
             </div>
 
             @if (pag.observacoes) {
-            <p class="text-xs text-gray-600 dark:text-gray-400 mt-2">📝 {{ pag.observacoes }}</p>
+            <p class="text-xs text-gray-600 dark:text-gray-400 mt-2 flex items-center gap-2">
+              <i-lucide [img]="FileText" class="w-4 h-4"></i-lucide>
+              {{ pag.observacoes }}
+            </p>
             }
           </div>
           }
@@ -211,18 +218,24 @@ export class CaixaPage {
     this.loadPagamentos();
   }
 
-  getMetodoEmoji(metodo: string): string {
+  getMetodoIcon(metodo: string): any {
     switch (metodo) {
       case 'dinheiro':
-        return '💵';
+        return this.DollarSign;
       case 'cartao':
-        return '💳';
+        return this.CreditCard;
       case 'pix':
-        return '🔷';
+        return this.Zap;
       case 'outro':
-        return '📋';
+        return this.FileText;
       default:
-        return '💰';
+        return this.Wallet;
     }
   }
+
+  protected readonly DollarSign = DollarSign;
+  protected readonly CreditCard = CreditCard;
+  protected readonly Zap = Zap;
+  protected readonly FileText = FileText;
+  protected readonly Wallet = Wallet;
 }
